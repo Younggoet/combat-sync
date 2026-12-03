@@ -22,7 +22,7 @@ export default async (req) => {
 
   let ids = null;
   if (!all) {
-    const { data: bs } = await sb.from('bouts').select('fighter_a, fighter_b').eq('status', 'scheduled').gte('bout_date', new Date().toISOString().slice(0, 10));
+    const { data: bs } = await sb.from('bouts').select('fighter_a, fighter_b').in('status', ['scheduled', 'confirmed']).gte('bout_date', new Date().toISOString().slice(0, 10));
     ids = new Set((bs || []).flatMap((b) => [b.fighter_a, b.fighter_b]).filter(Boolean));
   }
   const { data: fs0, error } = await sb.from('fighters').select('id, full_name, nationality, date_of_birth, height_cm, reach_cm, stance, team, record_source, age_years, photo_url, pro_wins');

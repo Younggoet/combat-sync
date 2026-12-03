@@ -57,7 +57,7 @@ export default async (req, context) => {
   // (used to repair stats written with the old name-matching bug).
   const rebuild = new URL(req.url).searchParams.get('rebuild');
   let boutQ = supabase.from('bouts').select('id, cito_bout_id, fighter_a, fighter_b, status, bout_date').not('cito_bout_id', 'is', null);
-  boutQ = rebuild ? boutQ.eq('cito_bout_id', String(rebuild)) : boutQ.in('status', ['scheduled', 'live']).gte('bout_date', cutoff);
+  boutQ = rebuild ? boutQ.eq('cito_bout_id', String(rebuild)) : boutQ.in('status', ['scheduled', 'confirmed', 'live']).gte('bout_date', cutoff);
   const { data: bouts, error: boutsErr } = await boutQ;
 
   if (boutsErr) return json(500, { error: boutsErr.message });
@@ -125,7 +125,7 @@ export default async (req, context) => {
       return;
     }
 
-    if (bout.status === 'scheduled') {
+    if ((bout.status === 'scheduled' || bout.status === 'confirmed')) {
       await supabase.from('bouts').update({ status: 'live', last_live_sync_at: new Date().toISOString() }).eq('id', bout.id);
     }
 
