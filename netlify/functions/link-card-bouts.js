@@ -41,17 +41,19 @@ export default async (req) => {
     const A = name.get(b.fighter_a), B = name.get(b.fighter_b), r = { bout: `${A} vs ${B}` };
     try {
       if (!b.cito_bout_id) {
-        const sr = arr(await cito(`/ufc/search?q=${encodeURIComponent(A)}`), ['fighters', 'results']);
-        const m = sr.find((x) => norm(x.fighterName || x.name) === norm(A)) || sr[0];
-        const slug = m && (m.slug || m.fighterSlug);
-        if (!slug) throw new Error('fighter A not found on Cito');
         const last = (n) => norm((n || '').trim().split(/\s+/).slice(-1)[0]);
         const dateOf = (x) => String(x.eventDate || x.event?.eventDate || x.event?.date || x.date || '').slice(0, 10);
         const oppOf = (x) => x.opponent?.name || x.opponentName || x.opponent?.fighterName || '';
         const find = async (who, opp) => {
-          const sr = arr(await cito(`/ufc/search?q=${encodeURIComponent(who)}`), ['fighters', 'results']);
-          const m = sr.find((x) => norm(x.fighterName || x.name) === norm(who)) || sr[0];
-          const slug = m && (m.slug || m.fighterSlug);
+          // Try the exact name, an accent-free spelling, then just the surname.
+          const ascii = who.normalize('NFD').replace(/[̀-ͯ]/g, '');
+          let slug = null;
+          for (const q of [who, ascii, ascii.trim().split(/\s+/).slice(-1)[0]]) {
+            const sr = arr(await cito(`/ufc/search?q=${encodeURIComponent(q)}`), ['fighters', 'results']);
+            const m = sr.find((x) => norm(x.fighterName || x.name) === norm(who)) || (q === who ? sr[0] : null);
+            slug = m && (m.slug || m.fighterSlug);
+            if (slug) break;
+          }
           if (!slug) return { err: `${who} not found on Cito` };
           const list = arr(await cito(`/ufc/fighters/${slug}/fights`), ['fights']);
           const hits = list.filter((x) => norm(oppOf(x)).includes(norm(opp).slice(0, 6)) || (last(opp) && norm(oppOf(x)).includes(last(opp))));
