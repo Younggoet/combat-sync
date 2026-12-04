@@ -23,7 +23,7 @@ const json = (s, b) => new Response(JSON.stringify(b, null, 1), { status: s, hea
 export default async (req) => {
   /* admin guard: scheduler or x-admin-token only */
   { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
-    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+    if (!/Netlify (Functions Scheduler|Clockwork)/.test(__ua) && (!__t || req.headers.get('x-admin-token') !== __t))
       return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const u = new URL(req.url);
   const slug = u.searchParams.get('slug');

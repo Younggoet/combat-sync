@@ -22,7 +22,7 @@ function normalizeName(name) {
 export default async (req, context) => {
   /* admin guard: scheduler or x-admin-token only */
   { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
-    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+    if (!/Netlify (Functions Scheduler|Clockwork)/.test(__ua) && (!__t || req.headers.get('x-admin-token') !== __t))
       return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const CITO_API_KEY = process.env.CITO_API_KEY;
   const SUPABASE_URL = process.env.SUPABASE_URL;

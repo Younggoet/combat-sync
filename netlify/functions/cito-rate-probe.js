@@ -14,7 +14,7 @@ const CITO_BASE = 'https://api.citoapi.com/api/v1';
 export default async (req) => {
   /* admin guard: scheduler or x-admin-token only */
   { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
-    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+    if (!/Netlify (Functions Scheduler|Clockwork)/.test(__ua) && (!__t || req.headers.get('x-admin-token') !== __t))
       return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const url = new URL(req.url);
   const boutId = url.searchParams.get('boutId');
