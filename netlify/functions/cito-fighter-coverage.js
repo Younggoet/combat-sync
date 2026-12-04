@@ -2,7 +2,11 @@
 // the org's fighters endpoint, one fighter profile, and stats coverage flags.
 const CITO_BASE = 'https://api.citoapi.com/api/v1';
 const ORGS = ['pfl','oktagon','ksw','lfa','cage-warriors','one','rizin'];
-export default async () => {
+export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const key = process.env.CITO_API_KEY;
   if (!key) return json(500, { error: 'Missing CITO_API_KEY' });
   const get = async (p) => { try { const r = await fetch(CITO_BASE + p, { headers: { 'x-api-key': key } }); const t = await r.text(); try { return { http: r.status, b: JSON.parse(t) }; } catch { return { http: r.status, raw: t.slice(0, 100) }; } } catch (e) { return { http: 0, raw: String(e) }; } };

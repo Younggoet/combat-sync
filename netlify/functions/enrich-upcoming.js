@@ -11,6 +11,10 @@ const num = (v) => (v === null || v === undefined || v === '' || isNaN(+v) ? nul
 const ALIAS = { USA: 'United States', 'United States of America': 'United States', 'Russian Federation': 'Russia' };
 
 export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const u = new URL(req.url);
   const dryRun = u.searchParams.get('dryRun') === 'true';
   const all = u.searchParams.get('all') === 'true';

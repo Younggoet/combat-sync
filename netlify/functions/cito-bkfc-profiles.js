@@ -21,6 +21,10 @@ const cito = async (p) => {
 const json = (s, b) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { 'Content-Type': 'application/json' } });
 
 export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const u = new URL(req.url);
   const slug = u.searchParams.get('slug');
   const offset = +(u.searchParams.get('offset') || 0), limit = +(u.searchParams.get('limit') || 12);

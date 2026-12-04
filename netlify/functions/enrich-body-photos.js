@@ -10,6 +10,10 @@ const slugify = (n) => (n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
 const isImg = (v) => typeof v === 'string' && /^https?:\/\//.test(v) && /(\.(png|jpe?g|webp)|\/images?\/)/i.test(v);
 
 export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const u = new URL(req.url);
   const dryRun = u.searchParams.get('dryRun') === 'true';
   const event = u.searchParams.get('event');

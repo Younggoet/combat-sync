@@ -17,3 +17,11 @@
 # live or upcoming-today bouts since the query returns nothing to do.
 [functions."live-poll"]
   schedule = "* * * * *"
+
+# Security headers for every function response.
+[[headers]]
+  for = "/.netlify/functions/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"

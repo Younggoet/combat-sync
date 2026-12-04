@@ -25,7 +25,11 @@ const { fetchAllFeeds } = require('./lib/news-feeds');
 const { buildFighterMatchers, matchFightersInText } = require('./lib/fighter-matching');
 const { notifySubscribers } = require('./lib/push');
 
-exports.handler = async () => {
+exports.handler = async (event) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __h = (event && event.headers) || {}, __ua = __h['user-agent'] || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || __h['x-admin-token'] !== __t))
+      return { statusCode: 403, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Forbidden' }) }; }
   const supabase = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY

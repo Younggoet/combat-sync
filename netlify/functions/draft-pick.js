@@ -36,6 +36,10 @@ const { finalizeDraftRoom } = require('./lib/finalize-draft-room');
 const { notifySubscribers } = require('./lib/push');
 
 exports.handler = async (event, context) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __h = (event && event.headers) || {}, __ua = __h['user-agent'] || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || __h['x-admin-token'] !== __t))
+      return { statusCode: 403, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Forbidden' }) }; }
   if (event.httpMethod !== 'POST') {
     return {
       statusCode: 405,

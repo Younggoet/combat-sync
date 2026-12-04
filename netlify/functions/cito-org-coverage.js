@@ -4,7 +4,11 @@
 // USAGE: /.netlify/functions/cito-org-coverage
 const CITO_BASE = 'https://api.citoapi.com/api/v1';
 const ORGS = ['ufc','bkfc','raf','pfl','oktagon','ksw','lfa','cage-warriors','invicta','one','glory','rizin','bellator','karate-combat','cwfc','eagle-fc','ares','brave-cf','fury-fc','xfn'];
-export default async () => {
+export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const key = process.env.CITO_API_KEY;
   if (!key) return json(500, { error: 'Missing CITO_API_KEY' });
   const out = { fetchedAt: new Date().toISOString(), orgs: {} };

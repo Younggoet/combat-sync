@@ -23,6 +23,10 @@ const { createClient } = require('@supabase/supabase-js');
 const { getDraftStatus, openRoleSlots } = require('./lib/draft-engine');
 
 exports.handler = async (event, context) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __h = (event && event.headers) || {}, __ua = __h['user-agent'] || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || __h['x-admin-token'] !== __t))
+      return { statusCode: 403, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Forbidden' }) }; }
   const params = event.queryStringParameters || {};
   const roomId = params.room_id;
 

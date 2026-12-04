@@ -24,6 +24,10 @@ const arr = (x, keys) => Array.isArray(x) ? x : (keys.map((k) => x?.[k] || x?.da
 const json = (s, b) => new Response(JSON.stringify(b, null, 2), { status: s, headers: { 'Content-Type': 'application/json' } });
 
 export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const u = new URL(req.url);
   const date = u.searchParams.get('date');
   const dry = u.searchParams.get('dryRun') === 'true';

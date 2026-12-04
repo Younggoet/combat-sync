@@ -6,6 +6,10 @@
 const BASE = 'https://api.citoapi.com/api/v1';
 const json = (s, b) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { 'Content-Type': 'application/json' } });
 export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const key = process.env.CITO_API_KEY;
   if (!key) return json(500, { error: 'Missing CITO_API_KEY' });
   const slug = new URL(req.url).searchParams.get('slug');

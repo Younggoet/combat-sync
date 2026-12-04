@@ -35,6 +35,10 @@ const sum = (rounds) => rounds.reduce((t, r) => {
 }, { ss: 0, tdl: 0, tda: 0, kd: 0, ctrl: 0, sub: 0, rev: 0 });
 
 export default async (req) => {
+  /* admin guard: scheduler or x-admin-token only */
+  { const __t = process.env.ADMIN_TOKEN, __ua = req.headers.get('user-agent') || '';
+    if (!__ua.includes('Netlify Clockwork') && (!__t || req.headers.get('x-admin-token') !== __t))
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'content-type': 'application/json' } }); }
   const u = new URL(req.url);
   const names = (u.searchParams.get('names') || '').split(',').map((s) => s.trim()).filter(Boolean);
   const last = parseInt(u.searchParams.get('last') || '5', 10);
