@@ -10,7 +10,7 @@
  */
 const CITO_BASE = 'https://api.citoapi.com/api/v1';
 
-exports.handler = async () => {
+exports.handler = async (event) => {
   const headers = {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
@@ -21,6 +21,7 @@ exports.handler = async () => {
     const res = await fetch(`${CITO_BASE}/ufc/live`, { headers: { 'x-api-key': process.env.CITO_API_KEY } });
     if (!res.ok) return { statusCode: 200, headers: { ...headers, 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' }, body: JSON.stringify({ updated: new Date().toISOString(), bouts: {}, upstream: res.status }) };
     const j = await res.json();
+    if (event && event.queryStringParameters && event.queryStringParameters.debug) return { statusCode: 200, headers: { ...headers, 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' }, body: JSON.stringify({ keys: Object.keys(j || {}), raw: JSON.stringify(j).slice(0, 2500) }) };
     const list = j.liveBouts || j.bouts || j.data || [];
     const bouts = {};
     for (const b of Array.isArray(list) ? list : []) {
