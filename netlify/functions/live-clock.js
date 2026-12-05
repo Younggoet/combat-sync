@@ -27,7 +27,8 @@ exports.handler = async (event) => {
     for (const b of Array.isArray(list) ? list : []) {
       const id = String(b.cardBoutId || b.boutId || b.id || '').replace(/^ufc-/, '');
       if (!id) continue;
-      bouts[id] = { round: b.currentRound ?? null, time: b.currentTime ?? null, status: b.status || null };
+      const nm = x => (x && (x.fighterName || x.name)) || null;
+      bouts[id] = { round: b.currentRound ?? null, time: b.currentTime ?? null, status: b.status || null, names: [nm(b.red), nm(b.blue)] };
     }
     return { statusCode: 200, headers, body: JSON.stringify({ updated: new Date().toISOString(), bouts }) };
   } catch (e) {
