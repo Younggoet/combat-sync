@@ -18,6 +18,7 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const { notifySubscribers } = require('./lib/push');
+const { getCaller, deny } = require('./lib/auth');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -62,6 +63,14 @@ exports.handler = async (event) => {
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+
+  const caller = await getCaller(event, supabase);
+  if (!caller) return deny(401, 'Sign in required');
+  const [{ data: lg }, { data: tm }] = await Promise.all([
+    supabase.from('leagues').select('commissioner_user_id').eq('id', leagueId).maybeSingle(),
+    supabase.from('teams').select('id').eq('league_id', leagueId).eq('owner_user_id', caller.id).limit(1),
+  ]);
+  if (!lg || (lg.commissioner_user_id !== caller.id && !(tm && tm.length))) return deny(403, 'You are not in this league');
 
   const { data: inserted, error: insertError } = await supabase
     .from('chat_messages')

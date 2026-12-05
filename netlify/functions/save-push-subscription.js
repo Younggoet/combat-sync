@@ -21,6 +21,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { getCaller, deny } = require('./lib/auth');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -55,6 +56,13 @@ exports.handler = async (event) => {
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+
+  const caller = await getCaller(event, supabase);
+  if (!caller) return deny(401, 'Sign in required');
+  if (body.team_id) {
+    const { data: own } = await supabase.from('teams').select('id').eq('id', body.team_id).eq('owner_user_id', caller.id).maybeSingle();
+    if (!own) return deny(403, 'That team is not yours');
+  }
 
   if (body.action === 'unsubscribe') {
     const { error } = await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint);

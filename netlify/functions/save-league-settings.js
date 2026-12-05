@@ -18,6 +18,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { getCaller, deny } = require('./lib/auth');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -68,6 +69,11 @@ exports.handler = async (event) => {
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+
+  const caller = await getCaller(event, supabase);
+  if (!caller) return deny(401, 'Sign in required');
+  const { data: lg } = await supabase.from('leagues').select('commissioner_user_id').eq('id', league_id).maybeSingle();
+  if (!lg || lg.commissioner_user_id !== caller.id) return deny(403, 'Only the commissioner can change league settings');
 
   const { data: teams, error: teamsError } = await supabase
     .from('teams')
