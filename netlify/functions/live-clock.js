@@ -21,11 +21,11 @@ exports.handler = async (event) => {
     const res = await fetch(`${CITO_BASE}/ufc/live`, { headers: { 'x-api-key': process.env.CITO_API_KEY } });
     if (!res.ok) return { statusCode: 200, headers: { ...headers, 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' }, body: JSON.stringify({ updated: new Date().toISOString(), bouts: {}, upstream: res.status }) };
     const j = await res.json();
-    if (event && event.queryStringParameters && event.queryStringParameters.debug) return { statusCode: 200, headers: { ...headers, 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' }, body: JSON.stringify({ keys: Object.keys(j || {}), raw: JSON.stringify(j).slice(0, 2500) }) };
-    const list = j.liveBouts || j.bouts || j.data || [];
+    const d = j.data || j;
+    const list = d.liveBouts || j.liveBouts || d.bouts || [];
     const bouts = {};
     for (const b of Array.isArray(list) ? list : []) {
-      const id = String(b.boutId || b.id || '').replace(/^ufc-/, '');
+      const id = String(b.cardBoutId || b.boutId || b.id || '').replace(/^ufc-/, '');
       if (!id) continue;
       bouts[id] = { round: b.currentRound ?? null, time: b.currentTime ?? null, status: b.status || null };
     }
